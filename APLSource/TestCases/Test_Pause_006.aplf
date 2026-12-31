@@ -1,0 +1,30 @@
+ R←Test_Pause_006(stopFlag batchFlag);⎕TRAP;strict
+⍝ Exercise "Pause" with automation but no fit: a message with an "@" but no alias must be shown in full
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ strict←C.SetStrictMode 0   ⍝ In strict mode the function established with "SetOnWait" is not called
+
+ C.AddAutomation'YesOrNo' 'Does-not-fit' 'y'
+ ∆OnWaitCalls←⍬
+ ∆OnWaitAbort C.SetOnWait 0
+
+ :Trap 500
+     {}C.Pause'Mail was sent to joe@x.com'
+     →T.GoToTidyUp 1
+ :EndTrap
+ :Trap 500
+     {}C.Pause'TST1@joe@x.com got a mail'
+     →T.GoToTidyUp 1
+ :EndTrap
+
+ →T.GoToTidyUp'Mail was sent to joe@x.com'≢2⊃1⊃∆OnWaitCalls
+ →T.GoToTidyUp'joe@x.com got a mail'≢2⊃2⊃∆OnWaitCalls
+
+ R←T._OK
+
+∆TidyUp:
+ C.SetStrictMode strict
+ C.Cleanup
+ C.UnsetOnWait
+ ⎕EX'∆OnWaitCalls'
+⍝Done

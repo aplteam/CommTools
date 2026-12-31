@@ -13,3 +13,4 @@
  r,←⊂'Help'
  r,←⊂'SetOnWait'
  r,←⊂'UnsetOnWait'
+ r,←⊂'SetStrictMode'

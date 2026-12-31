@@ -22,10 +22,12 @@
          r←(∆Automation[;1]∊type)⌿∆Automation
      :EndIf
      :If ~rawFlag
-         :If 0=≢r
-             r←'No data ',(1+0<≢type)⊃'available'('found for ',⊃{⍺,', ',⍵}/type)
-         :Else
+         :If 0<≢r
              r←({(⍉⍪⍵)⍪((≢¨⍵)⍴¨'-')}'Type' 'ID' 'Returns' 'Counter')⍪r
+         :ElseIf 0=≢type
+             r←'No data available'
+         :Else
+             r←'No data found for ',⊃{⍺,', ',⍵}/type
          :EndIf
      :EndIf
  :EndIf

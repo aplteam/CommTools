@@ -1,0 +1,5 @@
+ r←type AutomationMessage(text alias question)
+⍝ Returns the text of an error message that names the function (`type`) and the question, including its alias.\\
+⍝ Line feeds in the question are replaced by spaces.
+ r←type,': ',text,' "',alias,(' '@(⍸question=LF)⊢question),'"'
+⍝Done

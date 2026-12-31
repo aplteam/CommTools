@@ -1,0 +1,104 @@
+ R←Test_Strict_001(stopFlag batchFlag);⎕TRAP;strict;qdmx
+⍝ Exercise "SetStrictMode": all five functions must signal 812 when no automation matches
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ strict←C.SetStrictMode 1
+ ∆OnWaitCalls←⍬
+ ∆OnWaitSpy C.SetOnWait 0
+
+ ⍝ "∆Automation" does not exist:
+ C.Cleanup
+ :Trap 812
+     {}1 C.YesOrNo'Del@First' 'Sure?'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'YesOrNo: no automation for "Del@First Sure?"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}'Pick@Pick one:'C.Select'First' 'Second'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Select: no automation for "Pick@Pick one:"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}1 C.Pause'Mail to joe@x.com'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Pause: no automation for "Mail to joe@x.com"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}'MIT'({1}C.AskForText)'Your license'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForText: no automation for "Your license"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}({1}C.AskForNumber)'Copies@Number of copies'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForNumber: no automation for "Copies@Number of copies"'≢qdmx.EM
+ :EndTrap
+
+ ⍝ "∆Automation" does exist but nothing matches:
+ C.AddAutomation'YesOrNo' 'Does-not-fit' 'y'
+ C.AddAutomation'Select' 'Does-not-fit' 1
+ C.AddAutomation'Pause' 'Does-not-fit' ''
+ C.AddAutomation'AskForText' 'Does-not-fit' 'y'
+ C.AddAutomation'AskForNumber' 'Does-not-fit' 1
+ :Trap 812
+     {}1 C.YesOrNo'Del@First' 'Sure?'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'YesOrNo: no automation for "Del@First Sure?"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}'Pick@Pick one:'C.Select'First' 'Second'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Select: no automation for "Pick@Pick one:"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}1 C.Pause'Mail to joe@x.com'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Pause: no automation for "Mail to joe@x.com"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}'MIT'({1}C.AskForText)'Your license'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForText: no automation for "Your license"'≢qdmx.EM
+ :EndTrap
+ :Trap 812
+     {}({1}C.AskForNumber)'Copies@Number of copies'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForNumber: no automation for "Copies@Number of copies"'≢qdmx.EM
+ :EndTrap
+
+ ⍝ "AddAutomation" asks whether to overwrite:
+ :Trap 812
+     {}C.AddAutomation'YesOrNo' 'Does-not-fit' 'n'
+     →T.GoToTidyUp 1
+ :EndTrap
+
+ →T.GoToTidyUp 0≠≢∆OnWaitCalls
+
+ R←T._OK
+
+∆TidyUp:
+ C.SetStrictMode strict
+ C.Cleanup
+ C.UnsetOnWait
+ ⎕EX'∆OnWaitCalls'
+⍝Done

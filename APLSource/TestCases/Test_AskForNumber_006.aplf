@@ -1,0 +1,13 @@
+ R←Test_AskForNumber_006(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "AskForNumber" with a negative number entered with a minus sign
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :If batchFlag
+     R←T._NoBatchTest ⋄ →0
+ :EndIf
+
+ →T.FailsIf ¯5≢({1}C.AskForNumber)'Enter "-5" with an ordinary minus sign'
+
+ R←T._OK
+⍝Done

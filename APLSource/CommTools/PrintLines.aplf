@@ -1,0 +1,9 @@
+ {r}←PrintLines lines;⎕ML
+⍝ Prints `lines` (a character vector or a vector of them) to the session, each followed by a line break.\\
+⍝ Text and line breaks are printed in one go: after a question has been answered via `⍞`, Ride clears an
+⍝ unfinished line as soon as more output arrives.\\
+⍝ Returns a shy 0.
+ ⎕ML←1
+ ⍞←∊(⊆lines),¨LF
+ r←0
+⍝Done

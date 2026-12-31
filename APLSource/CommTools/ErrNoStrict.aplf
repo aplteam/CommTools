@@ -1,0 +1,3 @@
+ r←ErrNoStrict
+⍝ The event number signalled in strict mode when the user would have to be asked.
+ r←812

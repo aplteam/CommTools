@@ -1,0 +1,31 @@
+ R←Test_Select_020(stopFlag batchFlag);⎕TRAP;qdmx
+⍝ Exercise "Select" with automation: one-character captions and texts, leading spaces, and an invalid "manyFlag"
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'Select' 'X' 'N'
+ →T.GoToTidyUp 2≢('X' 0 1)C.Select'Yes' 'No'
+ →T.GoToTidyUp 2≢'X'C.Select'Yes' 'No'
+ C.AddAutomation'Select' '1@' '  Second'
+ →T.GoToTidyUp 2≢'1@Select:'C.Select'  First' '    Second'
+
+ :Trap 11
+     {}('X'(1 2 3))C.Select'Yes' 'No'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp '"manyFlag" must be a Boolean or two integers (min max)'≢qdmx.EM
+ :EndTrap
+ :Trap 11
+     {}('X' 1 1 0)C.Select'Yes' 'Maybe'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp 'Invalid selection'≢qdmx.EM
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

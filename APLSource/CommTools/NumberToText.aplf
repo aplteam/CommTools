@@ -1,0 +1,6 @@
+ r←NumberToText number;⎕PP
+⍝ Converts `number` into text without losing any digits, whatever the setting of `⎕PP` is.\\
+⍝ Text is returned unchanged.
+ ⎕PP←34
+ r←⍕number
+⍝Done

@@ -1,0 +1,22 @@
+ R←Test_YesOrNo_010(stopFlag batchFlag);⎕TRAP;qdmx
+⍝ Exercise "YesOrNo" with automation: multi-line questions, an empty answer, and the result being a scalar
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'YesOrNo' 'today' 'y'
+ C.AddAutomation'YesOrNo' 'Empty@' ''
+ →T.GoToTidyUp 1≢C.YesOrNo'Do you want it' 'today?'
+ →T.GoToTidyUp 0≢(,0)C.YesOrNo'Empty@Sure?'
+ :Trap 11
+     {}C.YesOrNo'Empty@Sure?'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'YesOrNo: automation provides no answer, and there is no default for "Empty@Sure?"'≢qdmx.EM
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

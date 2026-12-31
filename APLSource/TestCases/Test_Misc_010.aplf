@@ -1,0 +1,25 @@
+ R←Test_Misc_010(stopFlag batchFlag);⎕TRAP;qdmx
+⍝ Exercise "ListAutomation" when there is no row, and "AddAutomation" with an invalid type
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :Trap 11
+     {}C.AddAutomation'Invalid' 'Sure?' 'y'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp 'Invalid type'≢qdmx.EM
+ :EndTrap
+
+ →T.GoToTidyUp 0≠C.⎕NC'∆Automation'   ⍝ Must not have been created
+
+ C.∆Automation←0 4⍴'' '' '' 0
+ →T.GoToTidyUp'No data available'≢C.ListAutomation''
+ →T.GoToTidyUp'No data found for Select'≢C.ListAutomation'Select'
+ →T.GoToTidyUp 0 4≢⍴1 C.ListAutomation''
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

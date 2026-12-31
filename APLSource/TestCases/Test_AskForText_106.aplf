@@ -1,0 +1,27 @@
+ R←Test_AskForText_106(stopFlag batchFlag);⎕TRAP;qdmx
+⍝ Exercise "AskForText" with automation and a text that is not accepted: must signal an error
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'AskForText' 'Your name' 'Chris'
+ C.AddAutomation'AskForText' 'Empty@' ''
+ :Trap 11
+     {}({0}C.AskForText)'Your name'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForText: automation provides a text that is not accepted for "Your name"'≢qdmx.EM
+ :EndTrap
+ :Trap 11
+     {}1({1}C.AskForText)'Empty@Your name'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForText: automation provides a text that is not accepted for "Empty@Your name"'≢qdmx.EM
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

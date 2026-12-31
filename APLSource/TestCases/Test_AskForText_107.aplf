@@ -1,0 +1,19 @@
+ R←Test_AskForText_107(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "AskForText" with automation: the counter must be increased, and an empty text means the default
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'AskForText' 'Your name' 'Chris'
+ C.AddAutomation'AskForText' 'Colon:' 'Chris'
+ C.AddAutomation'AskForText' 'Empty@' ''
+ →T.GoToTidyUp'Chris'≢({1}C.AskForText)'Your name'
+ →T.GoToTidyUp'Chris'≢({1}C.AskForText)'Colon'
+ →T.GoToTidyUp'MIT'≢'MIT'({1}C.AskForText)'Empty@Which license'
+ →T.GoToTidyUp''≢({1}C.AskForText)'Empty@Which license'
+ →T.GoToTidyUp 1 1 2≢C.∆Automation[;4]
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

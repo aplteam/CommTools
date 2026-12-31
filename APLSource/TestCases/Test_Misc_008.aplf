@@ -1,0 +1,15 @@
+ R←Test_Misc_008(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "SplitAlias": an alias must be the first word, any other "@" is just part of the text
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ →T.FailsIf'Del@' 'Sure?'≢C.SplitAlias'Del@Sure?'
+ →T.FailsIf'Del@' 'Mail joe@x.com?'≢C.SplitAlias'Del@Mail joe@x.com?'
+ →T.FailsIf''('Mail joe@x.com?')≢C.SplitAlias'Mail joe@x.com?'
+ →T.FailsIf''('First',LF,'a@b')≢C.SplitAlias'First',LF,'a@b'
+ →T.FailsIf''('No alias')≢C.SplitAlias'No alias'
+ →T.FailsIf''(,'x')≢C.SplitAlias'x'
+ →T.FailsIf'' ''≢C.SplitAlias''
+
+ R←T._OK
+⍝Done

@@ -5,7 +5,7 @@
 
  :Trap 11
      C.AddAutomation'AskForNumber' '' 1
-     →∆TidyUp 1
+     →T.GoToTidyUp 1
  :Else
      qdmx←⎕DMX
      →T.GoToTidyUp'ID must not be empty'≢qdmx.EM

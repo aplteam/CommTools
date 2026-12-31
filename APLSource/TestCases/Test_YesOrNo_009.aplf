@@ -1,0 +1,35 @@
+ R←Test_YesOrNo_009(stopFlag batchFlag);⎕TRAP;strict
+⍝ Exercise "YesOrNo" with automation but no fit: the question must be shown in full except the alias
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ strict←C.SetStrictMode 0   ⍝ In strict mode the function established with "SetOnWait" is not called
+
+ C.AddAutomation'YesOrNo' 'Does-not-fit' 'y'
+ ∆OnWaitCalls←⍬
+ ∆OnWaitAbort C.SetOnWait 0
+
+ :Trap 500
+     {}C.YesOrNo'Send mail to joe@x.com now?'
+     →T.GoToTidyUp 1
+ :EndTrap
+ :Trap 500
+     {}C.YesOrNo'TST1@First line' 'Second line?'
+     →T.GoToTidyUp 1
+ :EndTrap
+ :Trap 500
+     {}C.YesOrNo'TST1@joe@x.com is right?'
+     →T.GoToTidyUp 1
+ :EndTrap
+
+ →T.GoToTidyUp'Send mail to joe@x.com now?'≢2⊃1⊃∆OnWaitCalls
+ →T.GoToTidyUp('First line',LF,'Second line?')≢2⊃2⊃∆OnWaitCalls
+ →T.GoToTidyUp'joe@x.com is right?'≢2⊃3⊃∆OnWaitCalls
+
+ R←T._OK
+
+∆TidyUp:
+ C.SetStrictMode strict
+ C.Cleanup
+ C.UnsetOnWait
+ ⎕EX'∆OnWaitCalls'
+⍝Done

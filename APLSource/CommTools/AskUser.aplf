@@ -1,0 +1,6 @@
+ input←AskUser prompt;raw
+⍝ Prints `prompt` (a simple character vector, possibly with line feeds) and returns what the user has entered,
+⍝ without the prompt.
+ raw←⍞,0/⍞←prompt
+ input←raw DropPrompt prompt
+⍝Done

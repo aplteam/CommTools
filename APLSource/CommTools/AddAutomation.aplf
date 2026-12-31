@@ -10,9 +10,6 @@
 ⍝ Returns a shy result: 0 for "no action", 1 for "updated" (which resets the counter) and 2 for "added".
  overwrite←{0<⎕NC ⍵:⍎⍵ ⋄ 0}'overwrite'
  r←0
- :If 0=⎕NC'∆Automation'
-     ∆Automation←0 4⍴'' '' '' 0
- :EndIf
  'Optional left argument, when specified, must be a scalar Boolean'Assert(⊂overwrite)∊0 1
  'Invalid type'Assert(⊂type)∊'YesOrNo' 'Select' 'Pause' 'AskForText' 'AskForNumber'
  'ID must not be empty'Assert 0<≢id
@@ -23,12 +20,15 @@
      'Invalid return value; must be one of: "YyNn"'Assert(0=≢value)∨(⊂value)∊'YyNn'
  :EndSelect
  :If ⍬≡ind←FindAutomationIndex type id
+     :If 0=⎕NC'∆Automation'
+         ∆Automation←0 4⍴'' '' '' 0
+     :EndIf
      ∆Automation⍪←type id value 0
      r←2
  :Else
+     msg←AliasChar,'<',id,'> is already defined for <',type,'> - overwrite? (will reset the counter)'
      :If overwrite
-         msg←'@ <',id,'> is already defined for <',type,'>'
-     :OrIf msg Assert YesOrNo msg,' - overwrite? (will reset the counter) '
+     :OrIf YesOrNo msg
          ∆Automation[ind;]←type id value 0
          r←1
      :EndIf

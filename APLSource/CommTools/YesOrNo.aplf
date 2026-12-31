@@ -1,4 +1,4 @@
- yesOrNo←{default}YesOrNo question;isOkay;answer;add;answer2;bool;flag;buff;alias;firstPart;Answers
+ yesOrNo←{default}YesOrNo question;isOkay;answer;add;bool;flag;buff;alias;Answers
 ⍝ Asks a simple question and allows just "Y" (or "y") or "N" (or "n") as answers.\\
 ⍝ Returns 1 for "yes" and 0 for "no".\\
 ⍝ The question may be a simple character vector, possibly with `⎕UCS 10` in between,
@@ -11,45 +11,41 @@
 ⍝ You can make `YesOrNo` answer the question automatically, refer to the documentation
 ⍝ with ]ADoc CommTools, catchword "Automation"\\
 ⍝ Note that this function does **not** work as intended when traced!
- isOkay←0
  default←{0<⎕NC ⍵:⍎⍵ ⋄ ''}'default'
- isOkay←0
  :If ~(≡question)∊0 1
      question←1↓⊃,/LF,¨question
  :EndIf
  question←ReplaceCRbyLF question
  question←DropLeadingSpaces question
- question,←(~'?'∊question)/'?'
+ (alias question)←SplitAlias question
+ question←AddQuestionMark question
  :If 0≠≢default
      'Left argument must be a scalar'⎕SIGNAL 11/⍨1≠≢default
  :AndIf ~default∊0 1
      'The left argument. if specified, must be a Boolean or empty'⎕SIGNAL 11
  :EndIf
- flag←1
- firstPart←{⍵↑⍨⍵⍳LF}question
+ flag←0
  :If 0<⎕NC'∆Automation'
  :AndIf 0<≢Answers←(∆Automation[;1]≡¨⊂'YesOrNo')⌿∆Automation[;2 3]
-     :If AliasChar∊firstPart
-         (alias question)←SplitAlias firstPart
+     :If 0<≢alias
          flag←0<+/bool←(TakeAlias¨Answers[;1])≡¨⊂alias
-     :ElseIf ~flag←0<+/bool←({⍵,(~'?'∊⍵)/'?'}¨Answers[;1])≡¨⊂question
+     :ElseIf ~flag←0<+/bool←(AddQuestionMark¨Answers[;1])≡¨⊂question
      :AndIf LF∊question
-         buff←DropLeadingSpaces⊃¯1↑LF(≠⊆⊢)question
-         flag←0<+/bool←Answers[;1]≡¨⊂buff
+         buff←AddQuestionMark DropLeadingSpaces⊃¯1↑LF(≠⊆⊢)question
+         flag←0<+/bool←(AddQuestionMark¨Answers[;1])≡¨⊂buff
      :EndIf
      :If flag
          'Multiple pre-prepared answers qualify?!'Assert 1=+/bool
          answer←2⊃Answers[bool⍳1;]
          'YesOrNo'Log⊃Answers[bool⍳1;1]
          :If 0=≢answer
-             yesOrNo←default
+             ('YesOrNo'AutomationMessage'automation provides no answer, and there is no default for'alias question)Assert 0<≢default
+             yesOrNo←⊃default
          :Else
              ('Invalid answer: ',answer)Assert answer∊'YyNn'
-             yesOrNo←answer∊'Yy'
+             yesOrNo←(⊃answer)∊'Yy'
          :EndIf
      :EndIf
- :Else
-     flag←0
  :EndIf
  :If ~flag
      :If 0=≢default
@@ -61,28 +57,15 @@
              add←' (y/N) '
          :EndIf
      :EndIf
-     :If 1<≡question
-         question←1↓⊃,/LF,¨question
-     :EndIf
-     :If (⌊/firstPart⍳' ',LF)>firstPart⍳AliasChar
-         question←DropAlias question
-     :EndIf
-     'YesOrNo'CallOnWait question
+     'YesOrNo'CallOnWait alias question
      question,←add
+     isOkay←0
      :Repeat
          ⎕←''
-         ⍞←question
-         answer←⍞
-         :If answer≡question ⍝ Did ...  (since version 18.0 trailing spaces are not removed anymore)
-         :OrIf (≢answer)=¯1+≢question ⍝ ... the ...
-         :OrIf 0=≢answer                                                          ⍝ ... user ...
-         :OrIf question≡(-≢question)↑answer                                       ⍝ ... just ...
-             answer2←DropTrailingSpaces answer
-         :OrIf answer2≡((-≢answer2)↑LF{~⍺∊⍵:⍵ ⋄ ' ',DropTrailingSpaces ⍺{⌽⍵↑⍨1+⍵⍳⍺}⌽⍵}question)  ⍝ ... press ...
-         :OrIf answer≡{1↓⊃¯1↑(⍵=LF)⊂⍵}LF,question                                 ⍝ ... <enter>?
-         :OrIf answer≡⎕PW↓question
+         answer←DropTrailingSpaces AskUser question
+         :If 0=≢answer ⍝ Just <enter>
              :If 0≠≢default
-                 yesOrNo←default
+                 yesOrNo←⊃default
                  isOkay←1
              :EndIf
          :Else
@@ -90,7 +73,7 @@
                  (1+⊃⎕LC)⎕STOP⊃⎕SI
                  ∘∘∘ ⍝ Deliberate stop caused by user input
              :EndIf
-             answer←¯1↑DropTrailingSpaces answer
+             answer←⊃⌽answer
              :If answer∊'YyNn'
                  isOkay←1
                  yesOrNo←answer∊'Yy'

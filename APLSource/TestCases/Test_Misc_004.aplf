@@ -30,6 +30,7 @@
 
  :Trap 11
      {}C.ListAutomation'does-not-exist'
+     →T.GoToTidyUp 1
  :Else
      qdmx←⎕DMX
      →T.GoToTidyUp qdmx.EM≢'Invalid type'

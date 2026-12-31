@@ -1,0 +1,7 @@
+ r←IsStrictMode
+⍝ Returns 1 if strict mode has been switched on and 0 otherwise.
+ r←0
+ :If 0<⎕NC'∆StrictMode'
+     r←∆StrictMode
+ :EndIf
+⍝Done

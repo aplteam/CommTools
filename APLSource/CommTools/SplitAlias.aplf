@@ -1,1 +1,10 @@
- SplitAlias←{l←⍵⍳AliasChar ⋄ (l↑⍵)(l↓⍵)}
+ SplitAlias←{
+⍝ Splits `⍵` into the alias, including the `AliasChar`, and the remaining text.\\
+⍝ The alias must be the first word: when there is a space or a line feed in front of the `AliasChar`
+⍝ then that character is just part of the text. Without an alias the first item is empty.
+     text←,⍵
+     ind←text⍳AliasChar
+     ind>≢text:''text
+     ∨/(ind↑text)∊' ',LF:''text
+     (ind↑text)(ind↓text)
+ }

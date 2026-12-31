@@ -1,0 +1,18 @@
+ R←Test_AskForNumber_108(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "AskForNumber" with automation: no digits must be lost, and the counter must be increased
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'AskForNumber' 'Big@' 1234567890123
+ C.AddAutomation'AskForNumber' 'Third@'(1÷3)
+ C.AddAutomation'AskForNumber' '  Negative' ¯5
+ →T.GoToTidyUp 0≠1234567890123-({1}C.AskForNumber)'Big@Number'
+ →T.GoToTidyUp 0≠(1÷3)-({1}C.AskForNumber)'Third@Number'
+ →T.GoToTidyUp ¯5≢({1}C.AskForNumber)' Negative'
+ →T.GoToTidyUp 1 1 1≢C.∆Automation[;4]
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

@@ -1,0 +1,35 @@
+ R←Test_Misc_009(stopFlag batchFlag);⎕TRAP;strict
+⍝ Exercise "AddAutomation": answering "No" to the question whether to overwrite must return 0 and change nothing
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ strict←C.SetStrictMode 0   ⍝ In strict mode the function established with "SetOnWait" is not called
+
+ ⍝ The question starts with the alias "@", so it can be answered by automation:
+ C.AddAutomation'YesOrNo' '@' 'n'
+ C.AddAutomation'YesOrNo' 'Del@' 'y'
+ →T.GoToTidyUp 0≢C.AddAutomation'YesOrNo' 'Del@' 'n'
+ →T.GoToTidyUp'y'≢⊃C.∆Automation[2;3]
+ 1 C.AddAutomation'YesOrNo' '@' 'y'
+ →T.GoToTidyUp 1≢C.AddAutomation'YesOrNo' 'Del@' 'n'
+ →T.GoToTidyUp'n'≢⊃C.∆Automation[2;3]
+
+ ⍝ The ID must be mentioned in the question even when it is an alias:
+ C.Cleanup
+ C.AddAutomation'YesOrNo' 'Del@' 'y'
+ ∆OnWaitCalls←⍬
+ ∆OnWaitAbort C.SetOnWait 0
+ :Trap 500
+     {}C.AddAutomation'YesOrNo' 'Del@' 'n'
+     →T.GoToTidyUp 1
+ :EndTrap
+
+ →T.GoToTidyUp~∨/'<Del@> is already defined for <YesOrNo>'⍷2⊃⊃∆OnWaitCalls
+
+ R←T._OK
+
+∆TidyUp:
+ C.SetStrictMode strict
+ C.Cleanup
+ C.UnsetOnWait
+ ⎕EX'∆OnWaitCalls'
+⍝Done

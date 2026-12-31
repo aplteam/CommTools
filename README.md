@@ -90,6 +90,10 @@ with a dynamic part, such as the filename above, automatable at all.
 When no entry matches, the function simply asks the user, so automation never gets in your
 way. `CommTools.Cleanup` removes the variable again.
 
+In a test that runs unattended nobody would answer. Call `CommTools.SetStrictMode 1` first, and
+an interaction without automation signals an error that names the question, rather than
+waiting forever.
+
 ## Knowing when the session waits
 
 You start a user command that runs for a while, switch to something else, and meanwhile it
@@ -140,9 +144,8 @@ To make it part of a project, install it into the project's dependency folder in
 ```
 
 or call `CommTools.Help`, which does the same. It covers every function in detail, as well
-as automation, aliases, the wildcard syntax and notifications. `CommTools.Public` lists the
-public interface, and [ReleaseNotes.md](ReleaseNotes.md) records the breaking changes
-between major versions.
+as automation, aliases, the wildcard syntax and notifications.
+[ReleaseNotes.md](ReleaseNotes.md) records the breaking changes between major versions.
 
 ## License
 

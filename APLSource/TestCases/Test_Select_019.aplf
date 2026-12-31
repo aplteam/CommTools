@@ -1,0 +1,35 @@
+ R←Test_Select_019(stopFlag batchFlag);⎕TRAP;strict
+⍝ Exercise "Select" with automation but no fit: a caption with an "@" but no alias must be shown in full
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+ strict←C.SetStrictMode 0   ⍝ In strict mode the function established with "SetOnWait" is not called
+
+ C.AddAutomation'Select' 'Does-not-fit' 1
+ ∆OnWaitCalls←⍬
+ ∆OnWaitAbort C.SetOnWait 0
+
+ :Trap 500
+     {}'Mail to joe@x.com:'C.Select'Yes' 'No'
+     →T.GoToTidyUp 1
+ :EndTrap
+ :Trap 500
+     {}'TST1@joe@x.com:'C.Select'Yes' 'No'
+     →T.GoToTidyUp 1
+ :EndTrap
+ :Trap 500
+     {}('X' 1 1)C.Select'Yes' 'No'
+     →T.GoToTidyUp 1
+ :EndTrap
+
+ →T.GoToTidyUp'Mail to joe@x.com:'≢2⊃1⊃∆OnWaitCalls
+ →T.GoToTidyUp'joe@x.com:'≢2⊃2⊃∆OnWaitCalls
+ →T.GoToTidyUp(,'X')≢2⊃3⊃∆OnWaitCalls   ⍝ A caption with just one character followed by flags
+
+ R←T._OK
+
+∆TidyUp:
+ C.SetStrictMode strict
+ C.Cleanup
+ C.UnsetOnWait
+ ⎕EX'∆OnWaitCalls'
+⍝Done

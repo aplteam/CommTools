@@ -1,0 +1,36 @@
+ R←Test_Misc_007(stopFlag batchFlag);⎕TRAP;⎕PW;prompt
+⍝ Exercise "DropPrompt": only the prompt must be removed from what the user has entered
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ ⍝ The prompt is followed by the input, which may contain colons:
+ →T.FailsIf'https://x.org/a'≢'URL: https://x.org/a'C.DropPrompt'URL: '
+ →T.FailsIf'12:'≢'Enter: 12:'C.DropPrompt'Enter: '
+ →T.FailsIf'C:\Temp'≢'Path: C:\Temp'C.DropPrompt'Path: '
+
+ ⍝ Just <enter>, with and without the trailing space:
+ →T.FailsIf''≢'Name: 'C.DropPrompt'Name: '
+ →T.FailsIf''≢'Name:'C.DropPrompt'Name: '
+
+ ⍝ Only the last line of the prompt is returned by the interpreter:
+ →T.FailsIf(,'y')≢'Sure? (y/N) y'C.DropPrompt LF,LF,'Sure? (y/N) '
+ →T.FailsIf(,'y')≢'Sure? (y/N) y'C.DropPrompt'First line',LF,'Sure? (y/N) '
+
+ ⍝ Something was already on the same line:
+ →T.FailsIf'Kai'≢'left overName: Kai'C.DropPrompt'Name: '
+
+ ⍝ The prompt is wider than ⎕PW, so only the rest of it is returned:
+ ⎕PW←79
+ prompt←(100⍴'abcdefgh'),': '
+ →T.FailsIf'Kai'≢((79↓prompt),'Kai')C.DropPrompt prompt
+ prompt←(170⍴'abcdefgh'),': '
+ →T.FailsIf'Kai'≢((158↓prompt),'Kai')C.DropPrompt prompt
+ prompt←(78⍴'abcdefgh'),': '
+ →T.FailsIf'Kai'≢' Kai'C.DropPrompt prompt
+
+ ⍝ Redirected input does not contain the prompt:
+ →T.FailsIf'Kai'≢'Kai'C.DropPrompt'Name: '
+ →T.FailsIf''≢''C.DropPrompt'Name: '
+
+ R←T._OK
+⍝Done

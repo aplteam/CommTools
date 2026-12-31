@@ -1,1 +1,1 @@
- TakeAlias←{⍵↑⍨(,⍵)⍳AliasChar}
+ TakeAlias←{⊃SplitAlias ⍵}

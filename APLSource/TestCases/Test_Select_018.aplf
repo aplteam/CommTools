@@ -1,0 +1,40 @@
+ R←Test_Select_018(stopFlag batchFlag);⎕TRAP;list;qdmx
+⍝ Exercise "Select" with automation, "mustFlag" being 1 and a wildcard that matches nothing: must be rejected.
+⍝ Up to 3.2.0 "Select" returned an empty vector in that case, although a selection was compulsory.
+⍝ The same without "mustFlag" is checked by "Test_Select_002".
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ list←'First item' 'Second item' 'Third thing'
+
+ ⍝ Wildcards that do match are fine:
+ C.AddAutomation'Select' '1@' 'Second*'
+ →T.GoToTidyUp 2≢('1@Select an item:' 0 1)C.Select list
+ C.AddAutomation'Select' '2@' '*item'
+ →T.GoToTidyUp 1 2≢('2@Select items:' 1 1)C.Select list
+
+ ⍝ Wildcard at the end, no match:
+ C.AddAutomation'Select' '3@' 'Unknown*'
+ :Trap 11
+     {}('3@Select an item:' 0 1)C.Select list
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Invalid selection'≢qdmx.EM
+ :EndTrap
+
+ ⍝ Wildcard at the beginning, no match:
+ C.AddAutomation'Select' '4@' '*Unknown'
+ :Trap 11
+     {}('4@Select an item:' 0 1)C.Select list
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Invalid selection'≢qdmx.EM
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

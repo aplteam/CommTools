@@ -1,0 +1,14 @@
+ R←Test_AskForText_005(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "AskForText" with text that contains colons
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :If batchFlag
+     R←T._NoBatchTest ⋄ →0
+ :EndIf
+
+ →T.FailsIf'https://x.org/a'≢({1}C.AskForText)'Enter "https://x.org/a"'
+ →T.FailsIf'12:'≢({1}C.AskForText)'Enter "12:" (including the colon!)'
+
+ R←T._OK
+⍝Done

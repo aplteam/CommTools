@@ -6,11 +6,11 @@
      pkgCfgFilename←C.HOME,'/apl-package.json'
      cfg←⎕JSON⍠('Dialect' 'JSON5')⊢⊃⎕NGET pkgCfgFilename
      noOf←⎕SE.Tatin.CreateAPIfromCFG ##.CommTools cfg
+     'Tally of the API is unexpected'##.CommTools.Assert noOf=≢##.CommTools.Public
      parms←⎕SE.Tatin.CreateBuildParms C.HOME
      parms.targetPath←path
      :If ⎕NULL≡cfg←pkgCfgFilename M.EditVersion cfg
-         'Tally of the API is unexpected'Assert noOf=≢##.CommTools.Public
-         ⍞←'Cancelled by user' ⋄ →0
+         ⎕←'Cancelled by user' ⋄ →0
      :Else
          parms.version←cfg.version
          M.RecreateFolder path

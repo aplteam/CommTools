@@ -1,0 +1,27 @@
+ input←raw DropPrompt prompt;line;text;bool
+⍝ Removes the prompt from `raw`, the result of `⍞`, and returns what the user has entered.\\
+⍝ What `⍞` returns depends on the circumstances:
+⍝  * Usually it is the last line of `prompt` followed by the user's input
+⍝  * If that line did not fit into `⎕PW` then only the part on the last screen line is returned
+⍝  * Output that was already on the same line precedes the prompt
+⍝  * The spaces at the end of the prompt might be missing
+⍝  * Without a session (input is redirected) it is just the user's input
+ line←prompt↑⍨1-(⌽prompt)⍳LF
+ :For text :In line(DropTrailingSpaces line)
+     :If 0<≢text
+     :AndIf ∨/bool←text⍷raw
+         input←raw↓⍨(≢text)+¯1+bool⍳1
+         :Return
+     :EndIf
+ :EndFor
+ :While 0<≢line←⎕PW↓line
+     :For text :In line(DropTrailingSpaces line)
+         :If 0<≢text
+         :AndIf text≡(≢text)↑raw
+             input←(≢text)↓raw
+             :Return
+         :EndIf
+     :EndFor
+ :EndWhile
+ input←raw
+⍝Done

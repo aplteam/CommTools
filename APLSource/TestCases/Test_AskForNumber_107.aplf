@@ -1,0 +1,27 @@
+ R←Test_AskForNumber_107(stopFlag batchFlag);⎕TRAP;qdmx
+⍝ Exercise "AskForNumber" with automation and a check function that rejects the value: must signal an error
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ C.AddAutomation'AskForNumber' 'Number of copies' 7
+ C.AddAutomation'AskForNumber' 'Copies@' 7
+ :Trap 11
+     {}({⍵∊1 2 3}C.AskForNumber)'Number of copies'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForNumber: automation provides a value that is not accepted for "Number of copies"'≢qdmx.EM
+ :EndTrap
+ :Trap 11
+     {}({⍵∊1 2 3}C.AskForNumber)'Copies@Number of copies'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'AskForNumber: automation provides a value that is not accepted for "Copies@Number of copies"'≢qdmx.EM
+ :EndTrap
+
+ R←T._OK
+
+∆TidyUp:
+ C.Cleanup
+⍝Done

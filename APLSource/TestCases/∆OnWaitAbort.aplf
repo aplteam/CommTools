@@ -1,0 +1,7 @@
+ r←∆OnWaitAbort(type question)
+⍝ Established with `SetOnWait` by test cases: records the call in the global `∆OnWaitCalls` and signals 500, so
+⍝ a test can check what the user would be asked without anybody having to answer.
+ r←⍬
+ ∆OnWaitCalls,←⊂type question
+ 'Aborted by ∆OnWaitAbort'⎕SIGNAL 500
+⍝Done

@@ -1,21 +1,23 @@
- text←{x}(CheckFn AskForText)question;flag;alias;bool;buff;success;firstPart;enforce;default;firstFlag;AskForText_Answers;notifiedFlag
+ text←{x}(CheckFn AskForText)question;flag;alias;bool;success;enforce;default;ids;prompt;AskForText_Answers
 ⍝ Operator asking a question and allowing the user to enter text.\\
 ⍝ The question may be a simple character vector, possibly with `⎕UCS 10` in it, or a vector of
 ⍝ simple character vectors. `⎕UCS 13` is converted into `⎕UCS 10`.\\
 ⍝ Leading spaces are removed, and a colon is appended unless the question ends with one already.\\
 ⍝ By entering "`∘∘∘`" the user may interrupt `AskForText`: this activates a stop.\\
 ⍝ `CheckFn` is supposed to be a function that gets the input as `⍵` and must return a Boolean
-⍝ with a 1 indicating that the input is okay and 0 that it is not. If you don't need/want
+⍝ with a 1 indicating that the input is okay and 0 if it is not. If you don't need/want
 ⍝ a check function pass `{1}` as left operand.\\
-⍝ If the user refuses to enter anything an empty vector is returned.
+⍝ If the user refuses to enter anything, an empty vector is returned.
 ⍝ However, you might prevent this from happening by specifying a 1 as `⍺` (`enforce`), meaning
 ⍝ that the user must enter something in order to continue.
-⍝ You can also specify a default as `⍺` by passing a character vector instead of a Boolean.
-⍝ In case the user does not enter something that default is returned; that's why the Boolean
-⍝ would not make a difference anyway. The default is shown to the user in square brackets.\\
+⍝ You can also specify a default as `⍺` by passing a character vector instead of a Boolean.\\
+⍝ You cannot specify both because it does not make sense:
+⍝ If the user does not enter anything, the default is returned; that's why a Boolean
+⍝ would not make a difference.\\
+⍝ The default is shown to the user in square brackets.\\
+⍝ If automation provides a text that is not accepted, an error is signalled. An empty text provided by
+⍝ automation is treated as if the user had just pressed `<enter>`.\\
  x←{0<⎕NC ⍵:⍎⍵ ⋄ 0}'x'
- firstFlag←1
- notifiedFlag←0
  :If ' '=1↑0⍴x
      default←x
      enforce←0
@@ -30,62 +32,49 @@
  :EndIf
  question←ReplaceCRbyLF question
  question←DropLeadingSpaces question
- :Repeat
-     firstPart←{⍵↑⍨¯1+⌊/⍵⍳LF,' '}question
-     :If 0<⎕NC'∆Automation'
-         AskForText_Answers←(∆Automation[;1]≡¨⊂'AskForText')⌿∆Automation[;2 3]
-         AskForText_Answers←(0<≢¨' '~⍨¨AskForText_Answers[;1])⌿AskForText_Answers
-         AskForText_Answers[;1]←DropLeadingSpaces¨AskForText_Answers[;1]
-     :AndIf 0<≢AskForText_Answers
-         :If AliasChar∊firstPart
-             (alias question)←SplitAlias question
-             :If flag←0<+/bool←(TakeAlias¨AskForText_Answers[;1])≡¨⊂alias
-                 'AskForText'Log alias
-             :EndIf
-         :Else
-             :If flag←0<+/bool←({⍵,(':'≠¯1↑⍵)/':'}¨AskForText_Answers[;1])≡¨⊂question,(':'≠¯1↑question)/':'
-                 'AskForText'Log question,(':'≠¯1↑question)/':'
-             :EndIf
-         :EndIf
-         :If flag
-             'Multiple pre-prepared answers qualify?!'Assert 1=+/bool
-             text←2⊃AskForText_Answers[bool⍳1;]
-         :EndIf
+ (alias question)←SplitAlias question
+ :If 0<⎕NC'∆Automation'
+     AskForText_Answers←(∆Automation[;1]≡¨⊂'AskForText')⌿∆Automation[;2 3]
+     AskForText_Answers←(0<≢¨' '~⍨¨AskForText_Answers[;1])⌿AskForText_Answers
+ :AndIf 0<≢AskForText_Answers
+     ids←DropLeadingSpaces¨AskForText_Answers[;1]
+     :If 0<≢alias
+         flag←0<+/bool←(TakeAlias¨ids)≡¨⊂alias
      :Else
-         :If (⌊/firstPart⍳' ',LF)>firstPart⍳AliasChar
-             question←DropAlias question
-         :EndIf
+         flag←0<+/bool←(AddColon¨ids)≡¨⊂AddColon question
      :EndIf
+     :If flag
+         'Multiple pre-prepared answers qualify?!'Assert 1=+/bool
+         text←2⊃AskForText_Answers[bool⍳1;]
+         'AskForText'Log⊃AskForText_Answers[bool⍳1;]
+     :EndIf
+ :EndIf
+ :If ~flag
+     'AskForText'CallOnWait alias question
+ :EndIf
+ prompt←question
+ :If 0<≢default
+     prompt,←' [',default,']'
+ :EndIf
+ prompt←(AddColon prompt),' '
+ :Repeat
      :If ~flag
-     :AndIf ~notifiedFlag
-         'AskForText'CallOnWait question
-         notifiedFlag←1
-     :EndIf
-     :If 0<≢default
-     :AndIf firstFlag
-         question,←' [',default,']'
-         firstFlag←0
-     :EndIf
-     :If ~flag
-         text←⍞,0/⍞←question,((':'≠¯1↑question)/':'),' '
-         text←{⍵↑⍨2+-(⌽⍵)⍳':'}text
+         text←AskUser prompt
          :If '∘∘∘'≡¯3↑text
              (1+⊃⎕LC)⎕STOP⊃⎕SI
              ∘∘∘ ⍝ Deliberate stop caused by user input
          :EndIf
-         :If 0=≢text
-         :AndIf 0<≢default
-             text←default
-         :EndIf
      :EndIf
      :If 0=≢text
-         :If enforce
-             ⍞←'You must enter something!'
-         :Else
-             :Return
-         :EndIf
-     :Else
-         success←CheckFn text
+         text←default
      :EndIf
+     :If 0<≢text
+         success←CheckFn text
+     :ElseIf ~enforce
+         :Return
+     :ElseIf ~flag
+         PrintLines'You must enter something!'
+     :EndIf
+     ('AskForText'AutomationMessage'automation provides a text that is not accepted for'alias question)Assert flag≤⊃success
  :Until success
 ⍝Done

@@ -1,0 +1,11 @@
+ {r}←SetStrictMode flag
+⍝ Switches strict mode on (1) or off (0).\\
+⍝ In strict mode the `CommTools` functions never wait for input from the user: when no automation matches,
+⍝ an error is signalled instead, see `ErrNoStrict`. That is useful for tests that run unattended.\\
+⍝ `flag` must be a Boolean.\\
+⍝ Note that `Cleanup` does not switch strict mode off.\\
+⍝ Returns a shy result: the previous setting. By default strict mode is off.
+ 'Right argument must be a Boolean'Assert(⊂flag)∊0 1
+ r←IsStrictMode
+ ∆StrictMode←flag
+⍝Done

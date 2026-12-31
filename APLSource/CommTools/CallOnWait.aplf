@@ -1,7 +1,10 @@
- {r}←type CallOnWait question
-⍝ Calls the function established by `SetOnWait`, if any, with `type question` as right argument.\\
+ {r}←type CallOnWait(alias question)
+⍝ Must be called right before the user is asked.\\
+⍝ In strict mode an error is signalled, because then the user must not be asked.\\
+⍝ Otherwise the function established by `SetOnWait`, if any, is called with `type question` as right argument.
 ⍝ The result of that function is ignored.\\
 ⍝ Returns a shy result: 1 if a function was called, and 0 otherwise.
+ (type AutomationMessage'no automation for'alias question)⎕SIGNAL IsStrictMode/ErrNoStrict
  r←0
  :If 3=⎕NC'∆OnWait'
      {}∆OnWait type question

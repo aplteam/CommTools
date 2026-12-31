@@ -1,0 +1,15 @@
+ R←Test_YesOrNo_011(stopFlag batchFlag);⎕TRAP
+⍝ Exercise "YesOrNo" with empty lines in front of the question: "y" must not be mistaken for just <enter>
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ :If batchFlag
+     R←T._NoBatchTest ⋄ →0
+ :EndIf
+
+ →T.FailsIf 1≢0 C.YesOrNo'' '' 'Enter "y"?'
+ →T.FailsIf 0≢1 C.YesOrNo'' '' 'Enter "n"?'
+ →T.FailsIf 0≢0 C.YesOrNo'' '' 'Just press <enter>?'
+
+ R←T._OK
+⍝Done

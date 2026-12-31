@@ -8,7 +8,7 @@
  C.AddAutomation'Select' 'Herbert' 20
  :Trap 11
      {}'Herbert'C.Select list
-     →T.GoToTidyUp 0
+     →T.GoToTidyUp 1
  :Else
      qdmx←⎕DMX
      →T.GoToTidyUp'Invalid selection'≢qdmx.EM
@@ -18,7 +18,7 @@
  C.AddAutomation'Select' 'Herbert' 'Does-not-exist'
  :Trap 11
      {}'Herbert'C.Select list
-     →T.GoToTidyUp 0
+     →T.GoToTidyUp 1
  :Else
      qdmx←⎕DMX
      →T.GoToTidyUp'Invalid selection'≢qdmx.EM
