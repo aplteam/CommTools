@@ -1,12 +1,50 @@
 # CommTools
 
-Interacts with the user in the APL session: asks questions, informs the user, lets her select item(s) from a list. Optionally a test suite may act as a user (automation).
+**Test interactive APL code without a human at the keyboard.**
 
-`CommTools` provides the handful of interactions a user command or a utility needs all the
-time: yes/no questions, picking an item from a list, prompting for text or a number, and
-stopping for an acknowledgement. They all look and behave alike, they can all be
-interrupted, and, most importantly, they can all be **automated**, so code that talks to a
-human can still be tested without one.
+User commands and utilities ask questions: yes or no, which item, what name. Code that waits for an answer normally cannot be tested unattended. With `CommTools` it can: a test supplies the answers in advance, and a counter proves that each question was really asked.
+
+For the user, all prompts look and behave alike, and all of them can be interrupted.
+
+## Automation in half a minute
+
+Add an answer to the global `∆Automation` variable, and the function stops asking:
+
+```apl
+      CommTools.AddAutomation'YesOrNo' 'DeleteLogFile@' 'y'
+      CommTools.ListAutomation''
+ Type     ID              Returns  Counter
+ ----     --              -------  -------
+ YesOrNo  DeleteLogFile@  y              0
+      CommTools.YesOrNo'DeleteLogFile@Delete /var/log/app-2026-08-31.log?'
+1
+```
+
+The question was answered without a human, and the counter in `∆Automation` now says 1, so
+a test can prove that the automation really did trigger.
+
+`DeleteLogFile@` is an *alias*: a first word that ends with an `@` identifies the interaction, and the
+alias is removed before the question is shown to a real user. That is what makes prompts
+with a dynamic part, such as the filename above, automatable at all.
+
+> [!TIP]
+> Give a prompt an alias as soon as you write it. An interaction you cannot identify is an
+> interaction you cannot automate, and interactions tend to grow a dynamic part later on.
+
+When no entry matches, the function simply asks the user, so automation never gets in your
+way. `CommTools.Cleanup` removes the variable again.
+
+### Strict mode: fail, don't hang
+
+In a test that runs unattended nobody answers a question that has no matching entry: the test hangs, and nothing tells you which question caused it. In strict mode the function signals event **812** instead of waiting, and the message names the function and the question:
+
+```apl
+      CommTools.SetStrictMode 1
+      CommTools.YesOrNo'SendMail@Send the report now?'
+YesOrNo: no automation for "SendMail@Send the report now?"
+```
+
+Strict mode is off by default. `CommTools.SetStrictMode 0` switches it off again; `Cleanup` does not, so the tests that follow stay protected.
 
 ## What it looks like
 
@@ -18,12 +56,12 @@ human can still be tested without one.
   2. That.txt
   3. More.txt
 
-Select one item (q=quit) :2
+Select one item (Get help with ?) :2
 2
 ```
 
-There are no dependencies, and nothing but `⍞` is involved, so this works in any session,
-in any Dyalog, on all platforms.
+There are no dependencies, and nothing but `⎕` and `⍞` is involved, so this works in any session,
+in Dyalog 18.0 or later, on all platforms.
 
 ## The functions
 
@@ -49,12 +87,12 @@ Invalid input is rejected and the interaction is repeated, so you never have to 
 
 ## Why use it
 
-* **One look and feel.** Every prompt your application shows is formatted the same way,
-  no matter who wrote it.
+* **It can be automated.** [See above](#automation-in-half-a-minute). This is what
+  makes user commands testable.
 * **It can be interrupted.** Due to a long-standing Dyalog bug you can issue neither a
   weak nor a strong interrupt while `⍞` waits for input. Entering `∘∘∘` gets you out.
-* **It can be automated.** [See below](#automation-in-half-a-minute). This is what
-  makes user commands testable.
+* **One look and feel.** Every prompt your application shows is formatted the same way,
+  no matter who wrote it.
 * **You decide how much you insist.** Force a decision, or offer a default that
   `<enter>` accepts. `Select` takes just one item by default; ask for several, for all, or
   for a particular number of them, say exactly two, by passing `(2 2)`. You can also insist
@@ -62,45 +100,13 @@ Invalid input is rejected and the interaction is repeated, so you never have to 
 * **It can tell you that it is waiting.** A long-running user command that finally asks a
   question does not have to sit there unnoticed. [See below](#knowing-when-the-session-waits).
 
-## Automation in half a minute
-
-Add an answer to the global `∆Automation` variable, and the function stops asking:
-
-```apl
-      CommTools.AddAutomation'YesOrNo' 'DeleteLogFile@' 'y'
-      CommTools.ListAutomation''
- Type     ID              Returns  Counter
- ----     --              -------  -------
- YesOrNo  DeleteLogFile@  y              0
-      CommTools.YesOrNo'DeleteLogFile@Delete /var/log/app-2026-08-31.log?'
-1
-```
-
-The question was answered without a human, and the counter in `∆Automation` now says 1, so
-a test can prove that the automation really did trigger.
-
-`DeleteLogFile@` is an *alias*: everything up to the `@` identifies the interaction, and the
-alias is removed before the question is shown to a real user. That is what makes prompts
-with a dynamic part, such as the filename above, automatable at all.
-
-> [!TIP]
-> Give a prompt an alias as soon as you write it. An interaction you cannot identify is an
-> interaction you cannot automate, and interactions tend to grow a dynamic part later on.
-
-When no entry matches, the function simply asks the user, so automation never gets in your
-way. `CommTools.Cleanup` removes the variable again.
-
-In a test that runs unattended nobody would answer. Call `CommTools.SetStrictMode 1` first, and
-an interaction without automation signals an error that names the question, rather than
-waiting forever.
-
 ## Knowing when the session waits
 
 You start a user command that runs for a while, switch to something else, and meanwhile it
 has stopped to ask you a question. To be told, hand the operator `SetOnWait` a function: 
 `CommTools` calls it whenever it is about to wait for input.
 
-For Windows, the package <https://github,com/aplteam/WindowsToast> can be used for this.
+For Windows, the package <https://github.com/aplteam/WindowsToast> can be used for this.
 
 Example:
 
@@ -113,7 +119,7 @@ Example:
 
 ![Windows Toast](WindowsToast.png)
 
-The function is called once per interaction, and never when its automated, so test runs stay quiet.
+The function is called once per interaction, and never when it's automated, so test runs stay quiet.
 
 `CommTools.UnsetOnWait` removes the function again; `Cleanup` leaves it alone.
 
