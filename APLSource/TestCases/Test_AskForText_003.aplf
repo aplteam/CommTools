@@ -8,7 +8,7 @@
  :EndIf
 
  q←'Your favourite',LF,'programming language (enter "APL")'
- res←({(⊂⍵)∊'APL' 'apl':1 ⋄ ⎕←'Enter "APL"' ⋄ 0}C.AskForText)q
+ res←({(⊂⍵)∊'APL' 'apl':1 ⋄ ⎕←∆Prefix'Enter "APL"' ⋄ 0}C.AskForText)q
  →T.PassesIf'APL'≡1 ⎕C res
 
  R←T._OK

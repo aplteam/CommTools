@@ -7,8 +7,9 @@
      r←1
      ∆Ref2CommTools←#.CommTools.CommTools
  :Else
-     r←1 C.YesOrNo'Note: most test cases need a user for interactions',LF,'Would you like to carry out the tests anyway?'
-     :If 1 C.YesOrNo'Execute API in #.CommTools.CommTools? (No=⎕SE.CommTools)'
+     ⎕←∆Prefix'Lines marked like this one come from the tests, all others comes from CommTools or Tester2 (few)'
+     r←1 ∆Ask'Note: most test cases need a user for interactions',LF,'Would you like to carry out the tests anyway?'
+     :If 1 ∆Ask'Execute API in #.CommTools.CommTools? (No=⎕SE.CommTools)'
          ∆Ref2CommTools←#.CommTools.CommTools
      :Else
          ∆Ref2CommTools←⎕SE.CommTools

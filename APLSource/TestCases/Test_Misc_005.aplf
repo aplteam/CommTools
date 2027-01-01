@@ -7,10 +7,10 @@
      R←T._NoBatchTest ⋄ →0
  :EndIf
 
- ∆Info'This test needs you: it will put CommTools'' help into your default browser'
+ ∆Info'This test needs you: it will put CommTools'' help into your default browser, or into a Ride window when you are in Ride'
 
  C.Help
- →T.PassesIf 1 C.YesOrNo'Does your default browser show CommTools'' help page?'
+ →T.PassesIf 1 ∆Ask'Does your default browser (in Ride: a Ride window) show CommTools'' help page?'
 
  R←T._OK
 ⍝Done

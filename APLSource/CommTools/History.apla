@@ -5,6 +5,8 @@
  '  * `AskForNumber` accepts negative numbers with an ordinary minus sign (`-5`) from the user'
  '  * Workaround for Ride: once the user had answered a question, the last choice and the last line of the'
  '    help of `Select` could come up blank in the session (issue #4)'
+ '  * Workaround for Ride: the line printed by `Select` and `Pause` could be broken before it reached `⎕PW`,'
+ '    because Ride sessions break output via `⍞` at a different width'
  '  * When automation provides a value that is not accepted, `AskForNumber` and `AskForText` now signal an'
  '    error; so far they were caught in an endless loop or asked the user'
  '  * Bug fixes'

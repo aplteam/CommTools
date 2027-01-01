@@ -35,7 +35,7 @@
  :If flag
      'Pause'CallOnWait alias msg
      :If lineFlag
-         ⍞←((⎕PW-1)⍴'─'),LF
+         ⎕←(⎕PW-1)⍴'─' ⍝ Not via ⍞: in Ride that output is broken at the wrong width
      :EndIf
      input←AskUser({0=≢⍵:⍵ ⋄ ⍵,LF}msg),'In order to continue press <enter> '
      :If '∘∘∘'≡¯3↑input

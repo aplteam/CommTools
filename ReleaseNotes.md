@@ -18,6 +18,7 @@
 
 * `AskForText` cut off everything up to the last colon entered by the user: `https://x.org/a` came back as `/x.org/a`
 * Workaround for a problem in Ride: the last choice and the last line of the help of `Select` could come up blank
+* Workaround for another problem in Ride: the line printed by `Select` and `Pause` could be broken before it reached `⎕PW`
 * `Select` ignored all flags when the caption had just one character
 
 There are many more bug fixes, see the version history for the full list.

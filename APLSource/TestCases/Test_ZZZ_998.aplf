@@ -19,10 +19,10 @@
  buff←(candidate{⍺:⍵≡⍕⍎⍵ ⋄ 1}¨buff[;1])⌿buff   ⍝ remove references
  :If 0≠≢buff
      report←↓(⊂' ',lookFor2,' found:'),(⊂'   '),¨buff
-     ⎕←('Checking for ',lookFor1,' and ',lookFor2,' '){⍵↑,'--- ',⍺,' ',⍵⍴'-'}80⌊⎕PW-1
-     ⎕←↑report
+     ⎕←∆Prefix('Checking for ',lookFor1,' and ',lookFor2,' '){⍵↑,'--- ',⍺,' ',⍵⍴'-'}76⌊⎕PW-5
+     ⎕←↑∆Prefix¨↓⎕FMT↑report
      :If ~batchFlag
-         ∆Info'  To continue press <enter>'
+         ∆Info'This is just a report, the test does not fail'
      :EndIf
  :EndIf
 ⍝Done

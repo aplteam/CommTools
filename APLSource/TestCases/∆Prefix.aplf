@@ -1,0 +1,6 @@
+ ∆Prefix←{
+⍝ Puts ">>> " in front of every line of `⍵`, so that the user can see that the text comes from a test.\\
+⍝ `⍵` is a character vector that may contain line feeds; empty lines are dropped.
+     lines←LF(≠⊆⊢),⍵
+     1↓∊(⊂LF,'>>> '),¨lines
+ }

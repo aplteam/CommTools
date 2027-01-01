@@ -124,7 +124,7 @@
      line←'---',(0≠≢caption)/' ',caption,' '
      line,←(0⌈(⎕PW-2)-≢line)⍴'-'
      :Repeat
-         PrintLines line
+         ⎕←line ⍝ Not via ⍞: in Ride that output is broken at the wrong width
          PrintLines(↓⍕↑{((⊂'. '),¨⍨(⊂3 0)⍕¨⍳≢⍵),¨⍵}choices),⊂''
          :If helpFlag
              PrintLines SelectHelp mustFlag quitFlag allFlag maxSel

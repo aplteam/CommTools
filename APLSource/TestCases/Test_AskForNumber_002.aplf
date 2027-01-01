@@ -12,7 +12,7 @@
  q,←'',LF
  q,←'Second line',LF
  q,←'How many copies (1-5)?'
- →T.PassesIf 1=({⍵∊1 2 3 4 5:1 ⋄ ⎕←'Between 1 and 5' ⋄ 0}C.AskForNumber)q
+ →T.PassesIf 1=({⍵∊1 2 3 4 5:1 ⋄ ⎕←∆Prefix'Between 1 and 5' ⋄ 0}C.AskForNumber)q
 
  R←T._OK
 ⍝Done

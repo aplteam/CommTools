@@ -11,7 +11,7 @@
  q,←'This',LF
  q,←'That',LF
  q,←'How many copies (1-5)?'
- →T.PassesIf 1=({⍵∊1 2 3 4 5:1 ⋄ ⎕←'Between 1 and 5' ⋄ 0}C.AskForNumber)q
+ →T.PassesIf 1=({⍵∊1 2 3 4 5:1 ⋄ ⎕←∆Prefix'Between 1 and 5' ⋄ 0}C.AskForNumber)q
  →T.PassesIf 0=CommTools.YesOrNo'Did the question contain "MyAlias@"? (Must not!)'
 
  R←T._OK

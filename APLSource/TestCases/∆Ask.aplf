@@ -1,0 +1,7 @@
+ r←{default}∆Ask question
+⍝ Asks the user a question on behalf of a test, marked by `∆Prefix`. Returns 1 for "yes" and 0 for "no".\\
+⍝ Not to be used for exercising `YesOrNo`.\\
+⍝ `default` is optional: 1 (yes) or 0 (no) is returned when the user just presses `<enter>`.
+ default←{0<⎕NC ⍵:⍎⍵ ⋄ ''}'default'
+ r←default C.YesOrNo ∆Prefix question
+⍝Done
